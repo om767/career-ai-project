@@ -1,0 +1,56 @@
+/* ============================================================
+   APP-LEVEL OVERRIDES — Dark Mode Compatible
+   ============================================================ */
+
+.App {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--bg-primary, #0a0a0f);
+}
+
+.page-content {
+  padding-top: 0;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--bg-primary, #0a0a0f);
+}
+
+#root {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-container {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* Override old card styles */
+.card {
+  padding: 2em;
+}
+
+/* Legacy page content wrapper for portal pages */
+.portal-content {
+  flex: 1;
+  margin-left: var(--sidebar-width, 280px);
+  padding: 32px;
+  min-height: 100vh;
+  transition: margin-left 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (max-width: 768px) {
+  .portal-content {
+    margin-left: 0;
+    padding: 16px;
+  }
+}

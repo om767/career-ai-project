@@ -1,0 +1,609 @@
+import React, { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import '../App.css'; // This links the CSS file
+
+const App = () => {
+  const navigate = useNavigate();
+
+  // All JavaScript logic is moved into this useEffect hook.
+  // It runs once when the component mounts.
+  useEffect(() => {
+    // --- Robot Voice Over Function ---
+    const speakRobotVoice = (text) => {
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.8; // Slower rate for robotic effect
+        utterance.pitch = 0.5; // Lower pitch for robotic effect
+        utterance.volume = 0.8;
+
+        // Try to find a robotic voice
+        const voices = speechSynthesis.getVoices();
+        const robotVoice = voices.find(voice =>
+          voice.name.toLowerCase().includes('robot') ||
+          voice.name.toLowerCase().includes('computer') ||
+          voice.name.toLowerCase().includes('synthetic') ||
+          voice.name.toLowerCase().includes('google') ||
+          voice.name.toLowerCase().includes('microsoft')
+        );
+
+        if (robotVoice) {
+          utterance.voice = robotVoice;
+        }
+
+        speechSynthesis.speak(utterance);
+      }
+    };
+
+    // Speak the welcome message on page load
+    const welcomeText = "hello, welcome to Career AI. Empowering your career journey with AI-driven tools for personalized experience .";
+    speakRobotVoice(welcomeText);
+
+    // --- Helper Functions from your <script> tag ---
+
+    // Smooth navigation scroll behavior
+    const smoothScrollHandler = function (e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute("href"));
+      if (target) {
+        target.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }
+    };
+
+    // Smooth navbar blur effect that increases on scroll
+    const navbarScrollHandler = () => {
+      const navbar = document.querySelector(".navbar");
+      if (!navbar) return;
+      const scrollPercent = window.scrollY / window.innerHeight;
+
+      if (scrollPercent > 0.1) {
+        navbar.classList.add("scrolled");
+      } else {
+        navbar.classList.remove("scrolled");
+      }
+    };
+
+    // Mouse-tracking glow effect in hero section
+    const heroMouseHandler = (e) => {
+      const heroContent = document.querySelector(".hero-content");
+      if (!heroContent) return;
+
+      const rect = heroContent.getBoundingClientRect();
+
+      // Check if mouse is over the hero section
+      if (rect.top < e.clientY && rect.bottom > e.clientY && rect.left < e.clientX && rect.right > e.clientX) {
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        // We can't directly style the ::before pseudo-element.
+        // The original CSS :hover::before handles the opacity.
+        // We need to set CSS variables for position if we want to track it.
+        // Let's modify the original logic to use CSS variables.
+        heroContent.style.setProperty("--mouse-x", `${x}px`);
+        heroContent.style.setProperty("--mouse-y", `${y}px`);
+      }
+    };
+
+    // Feature cards with 3D tilt effect
+    const cardMousemoveHandler = (e) => {
+      const card = e.currentTarget;
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+
+      const rotateX = (y - centerY) / 15;
+      const rotateY = (centerX - x) / 15;
+
+      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(10px)`;
+    };
+
+    const cardMouseleaveHandler = (e) => {
+      const card = e.currentTarget;
+      card.style.transform = "perspective(1000px) rotateX(0) rotateY(0) translateZ(0)";
+    };
+
+    // Animated stat counters
+    const animateStats = () => {
+      const stats = document.querySelectorAll(".stat-number");
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const element = entry.target;
+              const finalValue = element.textContent;
+              const numericValue = Number.parseInt(finalValue);
+
+              if (!isNaN(numericValue)) {
+                let currentValue = 0;
+                const increment = numericValue / 50;
+
+                const counter = setInterval(() => {
+                  currentValue += increment;
+                  if (currentValue >= numericValue) {
+                    element.textContent = finalValue;
+                    clearInterval(counter);
+                  } else {
+                    element.textContent =
+                      Math.floor(currentValue) +
+                      (finalValue.includes("+") ? "+" : finalValue.includes("%") ? "%" : "");
+                  }
+                }, 30);
+              }
+              observer.unobserve(element);
+            }
+          });
+        },
+        { threshold: 0.5 }
+      );
+
+      stats.forEach((stat) => observer.observe(stat));
+    };
+
+    // Fade in elements on scroll
+    const fadeInOnScroll = () => {
+      const elements = document.querySelectorAll(
+        ".feature-card, .step, .testimonial-card"
+      );
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.style.opacity = "1";
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1 }
+      );
+
+      elements.forEach((element) => observer.observe(element));
+    };
+
+    // Scroll-based navigation highlighting
+    const navHighlightHandler = () => {
+        const sections = document.querySelectorAll("section[id]");
+        const navLinks = document.querySelectorAll(".nav-links a");
+        let current = "";
+        sections.forEach((section) => {
+            const sectionTop = section.offsetTop;
+            if (window.pageYOffset >= sectionTop - 200) {
+            current = section.getAttribute("id");
+            }
+        });
+
+        navLinks.forEach((link) => {
+            link.classList.remove("active");
+            if (link.getAttribute("href").slice(1) === current) {
+            link.classList.add("active");
+            }
+        });
+    };
+
+    const updateNavigation = () => {
+      window.addEventListener("scroll", navHighlightHandler);
+    };
+
+    // Button ripple effect
+    const rippleClickHandler = (e) => {
+      const button = e.currentTarget;
+      const ripple = document.createElement("span");
+      const rect = button.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const x = e.clientX - rect.left - size / 2;
+      const y = e.clientY - rect.top - size / 2;
+
+      // Add ripple styles dynamically
+      ripple.style.width = ripple.style.height = size + "px";
+      ripple.style.left = x + "px";
+      ripple.style.top = y + "px";
+      ripple.style.position = 'absolute';
+      ripple.style.borderRadius = '50%';
+      ripple.style.transform = 'scale(0)';
+      ripple.style.animation = 'ripple 0.6s linear';
+      ripple.style.background = 'rgba(255, 255, 255, 0.3)';
+
+      button.appendChild(ripple);
+
+      setTimeout(() => ripple.remove(), 600);
+    };
+
+    // Create scroll progress bar
+    let progressBar;
+    const scrollProgressHandler = () => {
+        if (!progressBar) return;
+        const scrollPercent = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+        progressBar.style.width = scrollPercent + "%";
+    };
+
+    const createScrollProgress = () => {
+      progressBar = document.createElement("div");
+      progressBar.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #00d4ff, #0066ff);
+        z-index: 1001;
+        transition: width 0.1s ease;
+      `;
+      document.body.appendChild(progressBar);
+      window.addEventListener("scroll", scrollProgressHandler);
+    };
+
+    // Create interactive particle system
+    const createParticles = () => {
+      const container = document.getElementById("particlesContainer");
+      if (!container) return;
+
+      const sizes = ["small", "medium", "large"];
+      for (let i = 0; i < 50; i++) {
+        const particle = document.createElement("div");
+        const size = sizes[Math.floor(Math.random() * sizes.length)];
+        particle.className = `particle ${size}`;
+        particle.style.left = Math.random() * 100 + "%";
+        particle.style.top = Math.random() * 100 + "%";
+        particle.style.animationDuration = Math.random() * 4 + 5 + "s";
+        particle.style.animationDelay = Math.random() * 3 + "s";
+        particle.style.opacity = Math.random() * 0.6 + 0.2;
+        container.appendChild(particle);
+      }
+    };
+
+    // --- Attach Listeners & Run Init Functions ---
+    const anchors = document.querySelectorAll('a[href^="#"]');
+    anchors.forEach((anchor) => {
+        anchor.addEventListener("click", smoothScrollHandler);
+    });
+
+    window.addEventListener("scroll", navbarScrollHandler);
+    document.addEventListener("mousemove", heroMouseHandler);
+
+    const cards = document.querySelectorAll(".feature-card");
+    cards.forEach((card) => {
+        card.addEventListener("mousemove", cardMousemoveHandler);
+        card.addEventListener("mouseleave", cardMouseleaveHandler);
+    });
+
+    const buttons = document.querySelectorAll(".btn-primary, .cta-button");
+    buttons.forEach((button) => {
+        button.addEventListener("click", rippleClickHandler);
+    });
+
+    animateStats();
+    fadeInOnScroll();
+    updateNavigation();
+    createScrollProgress();
+    createParticles();
+
+    // --- Cleanup Function ---
+    // This runs when the component unmounts
+    return () => {
+        anchors.forEach((anchor) => {
+            anchor.removeEventListener("click", smoothScrollHandler);
+        });
+
+        window.removeEventListener("scroll", navbarScrollHandler);
+        document.removeEventListener("mousemove", heroMouseHandler);
+
+        cards.forEach((card) => {
+            card.removeEventListener("mousemove", cardMousemoveHandler);
+            card.removeEventListener("mouseleave", cardMouseleaveHandler);
+        });
+
+        buttons.forEach((button) => {
+            button.removeEventListener("click", rippleClickHandler);
+        });
+
+        window.removeEventListener("scroll", navHighlightHandler);
+        window.removeEventListener("scroll", scrollProgressHandler);
+
+        if (progressBar && progressBar.parentNode) {
+            progressBar.parentNode.removeChild(progressBar);
+        }
+    };
+  }, []); // Empty dependency array means this runs only once
+
+  return (
+    <>
+      {/* --- HTML Body Content converted to JSX --- */}
+      <div className="wave-animation">
+        <div className="wave-layer"></div>
+        <div className="wave-layer"></div>
+        <div className="wave-layer"></div>
+      </div>
+      <div className="particles" id="particlesContainer"></div>
+
+
+
+      {/* Hero Section */}
+      <section className="hero" id="home">
+        <div className="hero-content">
+          <div className="hero-text">
+            <h1 className="hero-title">
+              Your AI Career <span className="gradient-text">Transformation</span> Starts here
+            </h1>
+            <p className="hero-subtitle">
+             Master your career with AI-powerd resume building, market intelligence,
+             interview preparation,and personalized career guigence.
+            </p>
+            <div className="hero-buttons">
+              <button className="btn btn-primary" onClick={() => navigate('/home')}>Get Started</button>
+              <button className="btn btn-secondary" onClick={() => window.open("https://www.youtube.com/watch?v=rcZnMd53_04", "_blank")}>Watch Demo</button>
+            </div>
+            <div className="hero-stats">
+              <div className="stat">
+                <span className="stat-number">50K+</span>
+                <span className="stat-label">Active Users</span>
+              </div>
+              <div className="stat">
+                <span className="stat-number">95%</span>
+                <span className="stat-label">Success Rate</span>
+              </div>
+              <div className="stat">
+                <span className="stat-number">24/7</span>
+                <span className="stat-label">AI Chatbot</span>
+              </div>
+            </div>
+          </div>
+          <div className="hero-visual">
+            <iframe
+              src="https://my.spline.design/nexbotrobotcharacterconcept-JeEjS1E5IhW3mgDPpjUJ2cYF/"
+              allowFullScreen
+            ></iframe>
+          </div>
+        </div>
+      </section>
+
+      {/* Trusted By Section */}
+      <section className="trusted-by">
+        <h2>Trusted Output from Companies like </h2>
+        <div className="trusted-logos">
+          <div className="logo-item">OpenAI</div>
+          <div className="logo-item">Google</div>
+          <div className="logo-item">Meta</div>
+          <div className="logo-item">Microsoft</div>
+          <div className="logo-item">Anthropic</div>
+          <div className="logo-item">DeepMind</div>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section id="features" className="features">
+        <div className="section-header">
+          <h2>Powerful Features for AI Career guidence</h2>
+          <p>Everything you need to scale up your career</p>
+        </div>
+
+        <div className="features-grid">
+          {/* Feature 1: Agent Management */}
+          <div className="feature-card">
+            <div className="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="19" x2="12" y2="5"></line>
+                <line x1="9" y1="12" x2="15" y2="12"></line>
+              </svg>
+            </div>
+            <h3>Career Roadmap</h3>
+            <p>
+              Create personalized career roadmaps with AI-driven insights.
+            </p>
+            <a href="/career-roadmap" className="feature-link">
+              Learn more →
+            </a>
+          </div>
+
+          {/* Feature 2: Multi-Agent Orchestration */}
+          <div className="feature-card">
+            <div className="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <polyline points="19 12 12 19 5 12"></polyline>
+                <polyline points="19 8 12 1 5 8"></polyline>
+              </svg>
+            </div>
+            <h3>Resume Analyzer</h3>
+            <p>
+              Analyze and optimize resumes with AI for better job matching.
+            </p>
+            <a href="/resume-analyze" className="feature-link">
+              Learn more →
+            </a>
+          </div>
+
+          {/* Feature 3: Real-Time Monitoring */}
+          <div className="feature-card">
+            <div className="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M23 7l-7 5 7 5V7z"></path>
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+              </svg>
+            </div>
+            <h3>Resume Builder</h3>
+            <p>
+              Build professional resumes effortlessly with AI assistance.
+            </p>
+            <a href="/resume-builder" className="feature-link">
+              Learn more →
+            </a>
+          </div>
+
+          {/* Feature 4: Autonomous Execution */}
+          <div className="feature-card">
+            <div className="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                <circle cx="9" cy="10" r="1"></circle>
+                <circle cx="12" cy="10" r="1"></circle>
+                <circle cx="15" cy="10" r="1"></circle>
+              </svg>
+            </div>
+            <h3>Mock Interveiw</h3>
+            <p>
+              Practice interviews with AI-powered mock interview simulations.
+            </p>
+            <a href="/mock-interview" className="feature-link">
+              Learn more →
+            </a>
+          </div>
+
+          {/* Feature 5: Reward System */}
+          <div className="feature-card">
+            <div className="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="1"></circle>
+                <path d="M12 1v6m0 6v6"></path>
+                <path d="M4.22 4.22l4.24 4.24m5.08 5.08l4.24 4.24"></path>
+                <path d="M1 12h6m6 0h6"></path>
+                <path d="M4.22 19.78l4.24-4.24m5.08-5.08l4.24-4.24"></path>
+              </svg>
+            </div>
+            <h3>Job Market</h3>
+            <p>
+              Stay updated with the latest job market trends and opportunities.
+            </p>
+            <a href="/job-market" className="feature-link">
+              Learn more →
+            </a>
+          </div>
+
+          {/* Feature 6: Advanced Analytics */}
+          <div className="feature-card">
+            <div className="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+              </svg>
+            </div>
+            <h3>Chatbot</h3>
+            <p>
+              Get instant career advice with our AI-powered chatbot.
+            </p>
+            <a href="/chatbot" className="feature-link">
+              Learn more →
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* How It Works Section */}
+      <section id="how-it-works" className="how-it-works">
+        <div className="section-header">
+          <h2>How AI Agent Economy Works</h2>
+          <p>Three simple steps to orchestrate your AI agents</p>
+        </div>
+
+        <div className="steps-container">
+          <div className="step">
+            <div className="step-number">01</div>
+            <h3>Resume Analyzer</h3>
+            <p>
+              Define your career goals and set up AI agents to work towards them.
+            </p>
+          </div>
+          <div className="step-arrow">→</div>
+          <div className="step">
+            <div className="step-number">02</div>
+            <h3>Market Insights</h3>
+            <p>
+              Deploy AI agents to gather real-time job market data and insights.
+            </p>
+          </div>
+          <div className="step-arrow">→</div>
+          <div className="step">
+            <div className="step-number">03</div>
+            <h3>Mock Interveiw</h3>
+            <p>
+              Review AI-generated reports and take action to advance your career.
+            </p>
+          </div>
+        </div>
+      </section>
+
+       {/* Testimonials */}
+      <section id="testimonials" className="testimonials">
+        <div className="container">
+          <div className="section-header">
+            <h2>Testimonials</h2>
+            <p>Check our Reveiws</p>
+          </div>
+
+          <div className="testimonials-grid">
+            <div className="testimonial-card">
+              <div className="testimonial-content">
+                <p>
+                  "The CareerAI platform has revolutionized the way our students prepare for their careers."
+                </p>
+              </div>
+              <div className="testimonial-author">
+                <div className="author-avatar">
+                  <img
+                    src="https://img.icons8.com/material-outlined/48/user--v1.png"
+                    alt="Prof.Dr.Tushar Hawal"
+                  />
+                </div>
+                <div className="author-info">
+                  <h4>Dr.Tushar Hawal</h4>
+                  <p> Prof Mechanical Engineering</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="testimonial-card">
+              <div className="testimonial-content">
+                <p>
+                  "Its a great tool for our students to be market ready."
+                </p>
+              </div>
+              <div className="testimonial-author">
+                <div className="author-avatar">
+                  <img
+                    src="https://img.icons8.com/material-outlined/48/user--v1.png"
+                    alt="Vidyadheesh Pandurangi"
+                  />
+                </div>
+                <div className="author-info">
+                  <h4>Vidyadheesh Pandurangi</h4>
+                  <p>Prof Computer Science Eng</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="testimonial-card">
+              <div className="testimonial-content">
+                <p>
+                  "It would be a great tool for our students"
+                </p>
+              </div>
+              <div className="testimonial-author">
+                <div className="author-avatar">
+                  <img
+                    src="https://img.icons8.com/material-outlined/48/user--v1.png"
+                    alt="Satish Hukkeri"
+                  />
+                </div>
+                <div className="author-info">
+                  <h4>Satish Hukkeri</h4>
+                  <p>Placement & Training Officer</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+
+
+
+    </>
+  );
+};
+
+export default App;

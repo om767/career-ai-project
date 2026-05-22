@@ -1,0 +1,297 @@
+/* ============================================================
+   SIDEBAR — Premium Dark Navigation
+   ============================================================ */
+
+.portal-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-width, 280px);
+  background: var(--bg-secondary, #12121a);
+  border-right: 1px solid var(--border-subtle, rgba(255,255,255,0.06));
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  transition: width 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.portal-sidebar.collapsed {
+  width: var(--sidebar-collapsed, 72px);
+}
+
+
+/* ---- Header ---- */
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 16px;
+  border-bottom: 1px solid var(--border-subtle, rgba(255,255,255,0.06));
+  min-height: 64px;
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  font-size: 1.6rem;
+  flex-shrink: 0;
+}
+
+.logo-text {
+  font-size: 1.15rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  white-space: nowrap;
+}
+
+.sidebar-toggle {
+  background: var(--bg-glass, rgba(255,255,255,0.03));
+  border: 1px solid var(--border-subtle, rgba(255,255,255,0.06));
+  color: var(--text-secondary, #9ca3af);
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 150ms;
+  flex-shrink: 0;
+}
+
+.sidebar-toggle:hover {
+  background: var(--bg-glass-hover, rgba(255,255,255,0.06));
+  color: var(--text-primary, #f0f0f5);
+}
+
+
+/* ---- Portal Badge ---- */
+.sidebar-portal-badge {
+  padding: 12px 16px;
+}
+
+.portal-badge {
+  display: inline-flex;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.badge-student {
+  background: rgba(99, 102, 241, 0.15);
+  color: #818cf8;
+}
+
+.badge-institution {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+}
+
+.badge-company {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+}
+
+.badge-startup {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+}
+
+
+/* ---- Navigation ---- */
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--text-secondary, #9ca3af);
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: all 150ms;
+  text-decoration: none;
+  white-space: nowrap;
+  position: relative;
+}
+
+.sidebar-link:hover {
+  background: var(--bg-glass-hover, rgba(255,255,255,0.06));
+  color: var(--text-primary, #f0f0f5);
+}
+
+.sidebar-link.active {
+  color: var(--text-primary, #f0f0f5);
+  font-weight: 600;
+}
+
+/* Portal-specific active styles */
+.portal-sidebar.student .sidebar-link.active {
+  background: rgba(99, 102, 241, 0.12);
+  color: #818cf8;
+}
+
+.portal-sidebar.institution .sidebar-link.active {
+  background: rgba(16, 185, 129, 0.12);
+  color: #34d399;
+}
+
+.portal-sidebar.company .sidebar-link.active {
+  background: rgba(245, 158, 11, 0.12);
+  color: #fbbf24;
+}
+
+.portal-sidebar.startup .sidebar-link.active {
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+}
+
+/* Active indicator bar */
+.sidebar-link.active::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 20px;
+  border-radius: 0 3px 3px 0;
+}
+
+.portal-sidebar.student .sidebar-link.active::before { background: #6366f1; }
+.portal-sidebar.institution .sidebar-link.active::before { background: #10b981; }
+.portal-sidebar.company .sidebar-link.active::before { background: #f59e0b; }
+.portal-sidebar.startup .sidebar-link.active::before { background: #ef4444; }
+
+.sidebar-link-icon {
+  font-size: 1.15rem;
+  flex-shrink: 0;
+  width: 24px;
+  text-align: center;
+}
+
+.sidebar-link-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+/* ---- Footer / User ---- */
+.sidebar-footer {
+  border-top: 1px solid var(--border-subtle, rgba(255,255,255,0.06));
+  padding: 12px;
+}
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  margin-bottom: 8px;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.user-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary, #f0f0f5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-email {
+  font-size: 0.7rem;
+  color: var(--text-muted, #6b7280);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-logout {
+  width: 100%;
+  padding: 8px 12px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 150ms;
+  text-align: center;
+}
+
+.sidebar-logout:hover {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+
+/* ---- Scrollbar for nav ---- */
+.sidebar-nav::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+
+/* ---- Responsive ---- */
+@media (max-width: 768px) {
+  .portal-sidebar {
+    transform: translateX(-100%);
+    transition: transform 250ms ease;
+  }
+
+  .portal-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+}
